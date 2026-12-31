@@ -1,268 +1,371 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Transportadoras</title>
-<style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Inter, Arial, sans-serif;
-  background: #0b1120;
-  color: #f8fafc;
-  padding: 35px 16px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-}
-
-.header {
-  margin-bottom: 25px;
-}
-
-.header h1 {
-  font-size: 26px;
-  margin-bottom: 8px;
-}
-
-.header p { color: #94a3b8; }
-
-.card {
-  background: #151f31;
-  border: 1px solid #263449;
-  border-radius: 16px;
-  padding: 25px;
-  margin-bottom: 18px;
-}
-
-h2 {
-  font-size: 17px;
-  margin: 0 0 20px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.field.full { grid-column: 1 / -1; }
-
-label {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #34445c;
-  background: #0d1728;
-  color: white;
-  outline: none;
-  font-size: 14px;
-}
-
-input:focus {
-  border-color: #3b82f6;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 14px;
-  background: #2563eb;
-  color: white;
-}
-
-button:hover { background: #1d4ed8; }
-
-.secondary {
-  background: #263449;
-}
-
-.preview {
-  overflow-x: auto;
-  color: #93c5fd;
-  font-size: 13px;
-  white-space: nowrap;
-  padding: 15px;
-  background: #0d1728;
-  border-radius: 9px;
-}
-
-#status {
-  color: #4ade80;
-  font-size: 13px;
-  margin-top: 12px;
-  text-align: center;
-}
-
-@media(max-width: 480px) {
-  .grid { grid-template-columns: 1fr; }
-  .field.full { grid-column: auto; }
-  .card { padding: 18px; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171923">
+  <title>Organizador de Cadastro</title>
+  <style>
+    :root {
+      --bg: #10121b;
+      --panel: #191c29;
+      --panel-2: #202435;
+      --text: #f4f5fb;
+      --muted: #a5abc0;
+      --accent: #8b7cff;
+      --accent-hover: #a095ff;
+      --border: #30364b;
+      --success: #54d6a0;
+      --danger: #ff777f;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(139,124,255,.17), transparent 32rem),
+        radial-gradient(circle at 100% 100%, rgba(84,214,160,.08), transparent 28rem),
+        var(--bg);
+      padding: 36px 18px;
+    }
+    .shell { width: min(940px, 100%); margin: 0 auto; }
+    header { margin-bottom: 26px; }
+    .eyebrow {
+      color: var(--accent-hover); font-size: .76rem; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.65rem); line-height: 1.1; margin: 0 0 10px; }
+    .subtitle { color: var(--muted); margin: 0; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: start; }
+    .panel {
+      background: rgba(25,28,41,.94); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: 0 18px 55px rgba(0,0,0,.2);
+    }
+    .panel h2 { margin: 0 0 5px; font-size: 1.15rem; }
+    .hint { color: var(--muted); font-size: .86rem; margin: 0 0 20px; line-height: 1.5; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; font-size: .82rem; color: #d9dced; font-weight: 650; margin: 0 0 7px; }
+    input, select {
+      width: 100%; min-height: 46px; border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; color: var(--text);
+      background: var(--panel-2); outline: none; font: inherit; font-size: .94rem;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input::placeholder { color: #777f98; }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,124,255,.15); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+    button {
+      border: 0; border-radius: 11px; padding: 12px 17px; min-height: 45px;
+      font: inherit; font-size: .9rem; font-weight: 750; cursor: pointer;
+      transition: transform .12s, background .12s, opacity .12s;
+    }
+    button:active { transform: scale(.98); }
+    .primary { background: var(--accent); color: white; flex: 1; }
+    .primary:hover { background: var(--accent-hover); }
+    .secondary { color: #d9dced; background: #30364b; }
+    .secondary:hover { background: #3a425b; }
+    .output-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 6px; }
+    .status { color: var(--success); font-size: .78rem; font-weight: 700; min-height: 1.2em; }
+    .preview {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #121522; margin-top: 17px;
+    }
+    .preview-label { color: var(--muted); font-size: .75rem; padding: 12px 13px 0; }
+    .columns { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr .8fr; gap: 8px; padding: 12px 13px; }
+    .columns span { min-width: 0; overflow-wrap: anywhere; font-size: .83rem; }
+    .columns.header-row { color: var(--accent-hover); font-size: .72rem; font-weight: 800; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .columns.data-row { color: var(--text); min-height: 48px; }
+    .empty { color: var(--muted) !important; font-style: italic; grid-column: 1 / -1; }
+    .privacy { margin: 16px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .footer { color: #747c95; font-size: .76rem; text-align: center; margin-top: 24px; }
+    @media (max-width: 720px) {
+      body { padding: 25px 13px; }
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 19px; }
+    }
+    @media (max-width: 430px) {
+      .fields { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .columns { gap: 5px; padding-left: 9px; padding-right: 9px; }
+      .columns span { font-size: .73rem; }
+      .actions button { width: 100%; }
+    }
+  </style>
 </head>
-
 <body>
-<div class="container">
+  <main class="shell">
+    <header>
+      <div class="eyebrow">Ferramenta de cadastro</div>
+      <h1>Organizador de entrada</h1>
+      <p class="subtitle">Preencha os dados e gere uma linha pronta para copiar e colar na sua planilha.</p>
+    </header>
 
-  <header class="header">
-    <h1>🚛 Controle de Transportadoras</h1>
-    <p>Cadastro de motoristas e veículos</p>
-  </header>
-
-  <section class="card">
-    <h2>Dados do motorista</h2>
-
-    <div class="grid">
-
-      <div class="field">
-        <label>Horário</label>
-        <input id="horario" type="time">
+    <section class="panel" style="margin-bottom:18px" aria-labelledby="paste-title">
+      <h2 id="paste-title">Colagem automática</h2>
+      <p class="hint">Copie o cadastro completo do outro programa e cole aqui. O organizador vai procurar os rótulos (CPF, Nome, Transportadora, Tipo do veículo, Placa e Telefone) e distribuir os valores nos campos abaixo.</p>
+      <label for="rawInput">Cadastro copiado</label>
+      <textarea id="rawInput" rows="5" placeholder="Cole aqui o conteúdo completo, mesmo que os campos estejam em blocos ou linhas diferentes..." style="width:100%;min-height:120px;resize:vertical;border:1px solid var(--border);border-radius:11px;padding:12px;color:var(--text);background:var(--panel-2);font:inherit;line-height:1.5;outline:none"></textarea>
+      <div class="actions">
+        <button class="primary" type="button" id="parseButton">Identificar e preencher campos</button>
+        <button class="secondary" type="button" id="clearPasteButton">Limpar colagem</button>
       </div>
+      <p class="privacy" id="parseStatus" role="status" aria-live="polite">A leitura usa os nomes dos campos como referência. Confira os dados preenchidos antes de gerar a saída.</p>
+    </section>
 
-      <div class="field">
-        <label>CPF</label>
-        <input id="cpf" placeholder="000.000.000-00"
-        maxlength="14">
-      </div>
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Dados de entrada</h2>
+        <p class="hint">Os campos abaixo são usados para organizar o cadastro. Somente quatro informações vão para a saída.</p>
+        <form id="entryForm">
+          <div class="fields">
+            <div class="field">
+              <label for="horario">Horário</label>
+              <input id="horario" name="horario" type="time">
+            </div>
+            <div class="field">
+              <label for="cpf">CPF</label>
+              <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
+            </div>
+            <div class="field full">
+              <label for="nome">Nome</label>
+              <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Nome completo" required>
+            </div>
+            <div class="field full">
+              <label for="transportadora">Transportadora</label>
+              <input id="transportadora" name="transportadora" type="text" placeholder="Nome da transportadora">
+            </div>
+            <div class="field">
+              <label for="tipo">Tipo de carro</label>
+              <input id="tipo" name="tipo" type="text" placeholder="Ex.: VUC, truck, carreta" required>
+            </div>
+            <div class="field">
+              <label for="placa">Placa</label>
+              <input id="placa" name="placa" type="text" placeholder="ABC1D23" maxlength="7" autocapitalize="characters" required>
+            </div>
+            <div class="field full">
+              <label for="telefone">Telefone</label>
+              <input id="telefone" name="telefone" type="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">Gerar saída</button>
+            <button class="secondary" type="reset" id="clearButton">Limpar campos</button>
+          </div>
+        </form>
+      </section>
 
-      <div class="field full">
-        <label>Nome completo</label>
-        <input id="nome" placeholder="Nome do motorista">
-      </div>
-
-      <div class="field full">
-        <label>Transportadora</label>
-        <input id="transportadora"
-        placeholder="Nome da transportadora">
-      </div>
-
-      <div class="field">
-        <label>Tipo de carro</label>
-        <input id="tipo" placeholder="Ex.: Carreta">
-      </div>
-
-      <div class="field">
-        <label>Placa</label>
-        <input id="placa" placeholder="ABC1D23"
-        maxlength="7">
-      </div>
-
-      <div class="field full">
-        <label>Telefone</label>
-        <input id="telefone" placeholder="(00) 00000-0000"
-        maxlength="15">
-      </div>
-
+      <section class="panel" aria-labelledby="output-title">
+        <div class="output-head">
+          <h2 id="output-title">Saída para planilha</h2>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="hint">A ordem das colunas será: Nome, Placa, Telefone e Tipo.</p>
+        <div class="preview" aria-live="polite">
+          <div class="preview-label">Prévia das colunas</div>
+          <div class="columns header-row">
+            <span>Nome</span><span>Placa</span><span>Telefone</span><span>Tipo</span>
+          </div>
+          <div class="columns data-row" id="previewRow">
+            <span class="empty">Preencha o formulário e clique em “Gerar saída”.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" id="copyButton" disabled>Copiar para planilha</button>
+        </div>
+        <p class="privacy">A cópia usa tabulações entre os campos, para que cada informação ocupe uma coluna ao colar no Google Sheets. Os dados não são enviados para nenhum servidor por esta página.</p>
+      </section>
     </div>
+    <p class="footer">Organizador de entrada · Página independente</p>
+  </main>
 
-    <button onclick="gerar()">
-      Gerar registro
-    </button>
-  </section>
+  <script>
+    const form = document.getElementById('entryForm');
+    const previewRow = document.getElementById('previewRow');
+    const copyButton = document.getElementById('copyButton');
+    const status = document.getElementById('status');
+    let outputLine = '';
 
-  <section class="card">
-    <h2>📋 Saída para Google Sheets</h2>
-    <div class="preview" id="preview">
-      Nome | Placa | Telefone | Tipo
-    </div>
+    const fields = {
+      nome: document.getElementById('nome'),
+      placa: document.getElementById('placa'),
+      telefone: document.getElementById('telefone'),
+      tipo: document.getElementById('tipo')
+    };
 
-    <button onclick="copiar()">
-      📋 Copiar para planilha
-    </button>
+    const allFields = {
+      horario: document.getElementById('horario'),
+      cpf: document.getElementById('cpf'),
+      nome: fields.nome,
+      transportadora: document.getElementById('transportadora'),
+      tipo: fields.tipo,
+      placa: fields.placa,
+      telefone: fields.telefone
+    };
 
-    <button class="secondary" onclick="limpar()">
-      Limpar formulário
-    </button>
+    // Encontra os rótulos mesmo quando o texto vem em blocos ou sem dois-pontos.
+    function parsePastedRegistration(rawText) {
+      const text = String(rawText || '').replace(/\u00a0/g, ' ').replace(/\r/g, '\n');
+      const labelPattern = /\b(HORÁRIO|HORARIO|CPF|NOME(?:\s+COMPLETO)?|TRANSPORTADORA|TIPO\s+(?:(?:DO|DE)\s+)?VE[IÍ]CULO|TIPO\s+DE\s+CARRO|TIPO\s+DO\s+CARRO|PLACA|TELEFONE|CELULAR)\b\s*[:：\-]?\s*/gi;
+      const labels = [];
+      let match;
+      while ((match = labelPattern.exec(text)) !== null) {
+        labels.push({ label: match[1], valueStart: labelPattern.lastIndex, start: match.index });
+      }
 
-    <div id="status"></div>
-  </section>
+      const result = {};
+      const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const keyFor = label => {
+        const key = normalize(label).replace(/\s+/g, ' ').trim();
+        if (key.startsWith('horario')) return 'horario';
+        if (key === 'cpf') return 'cpf';
+        if (key.startsWith('nome')) return 'nome';
+        if (key === 'transportadora') return 'transportadora';
+        if (key.startsWith('tipo')) return 'tipo';
+        if (key === 'placa') return 'placa';
+        if (key === 'telefone' || key === 'celular') return 'telefone';
+        return null;
+      };
 
-</div>
+      labels.forEach((item, index) => {
+        const key = keyFor(item.label);
+        const end = index + 1 < labels.length ? labels[index + 1].start : text.length;
+        const value = text.slice(item.valueStart, end)
+          .replace(/^[\s:=\-]+|[\s|;]+$/g, '')
+          .replace(/^[•▪●]+\s*/, '')
+          .trim();
+        if (key && value && !result[key]) result[key] = value;
+      });
 
-<script>
-let linha = "";
+      // Se a origem não rotulou algum campo, tenta recuperar padrões inequívocos.
+      const compact = text.replace(/\s+/g, ' ');
+      if (!result.cpf) {
+        const cpf = compact.match(/\b\d{3}\.?\d{3}\.?\d{3}[- ]?\d{2}\b/);
+        if (cpf) result.cpf = cpf[0];
+      }
+      if (!result.placa) {
+        const plate = compact.match(/\b[A-Z]{3}[- ]?\d[A-Z0-9]\d{2}\b/i);
+        if (plate) result.placa = plate[0];
+      }
+      if (!result.telefone) {
+        const phone = compact.match(/(?:\+55\s*)?(?:\(?\d{2}\)?\s*)?9?\d{4}[- ]?\d{4}\b/);
+        if (phone) result.telefone = phone[0];
+      }
+      return result;
+    }
 
-function valor(id) {
-  return document.getElementById(id).value.trim();
-}
+    function fillFromPastedText() {
+      const raw = document.getElementById('rawInput').value;
+      const parsed = parsePastedRegistration(raw);
+      let count = 0;
+      Object.entries(parsed).forEach(([key, value]) => {
+        const field = allFields[key];
+        if (!field) return;
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        count++;
+      });
+      const parseStatus = document.getElementById('parseStatus');
+      if (count) {
+        const names = Object.keys(parsed).map(key => ({ horario:'Horário', cpf:'CPF', nome:'Nome', transportadora:'Transportadora', tipo:'Tipo do veículo', placa:'Placa', telefone:'Telefone' }[key]));
+        parseStatus.textContent = `${count} campo(s) identificado(s): ${names.join(', ')}. Confira os dados antes de gerar a saída.`;
+        parseStatus.style.color = 'var(--success)';
+      } else {
+        parseStatus.textContent = 'Não encontrei os rótulos dos campos. Cole o texto completo, incluindo os títulos como CPF, Nome e Placa.';
+        parseStatus.style.color = 'var(--danger)';
+      }
+    }
 
-function gerar() {
-  const nome = valor("nome");
-  const placa = valor("placa");
-  const telefone = valor("telefone");
-  const tipo = valor("tipo");
+    document.getElementById('parseButton').addEventListener('click', fillFromPastedText);
+    document.getElementById('rawInput').addEventListener('paste', () => setTimeout(fillFromPastedText, 0));
+    document.getElementById('clearPasteButton').addEventListener('click', () => {
+      document.getElementById('rawInput').value = '';
+      const parseStatus = document.getElementById('parseStatus');
+      parseStatus.textContent = 'Colagem limpa. Você pode colar outro cadastro.';
+      parseStatus.style.color = 'var(--muted)';
+    });
 
-  if (!nome || !placa || !telefone || !tipo) {
-    alert("Preencha Nome, Placa, Telefone e Tipo.");
-    return;
-  }
+    function cleanCell(value) {
+      return String(value || '').replace(/[\t\r\n]+/g, ' ').trim();
+    }
 
-  // Tabulação para colar diretamente em colunas
-  linha = [nome, placa, telefone, tipo]
-    .map(v => v.replace(/[\t\r\n]/g, " "))
-    .join("\t");
+    function renderPreview(values) {
+      previewRow.replaceChildren();
+      values.forEach(value => {
+        const cell = document.createElement('span');
+        cell.textContent = value || '—';
+        previewRow.appendChild(cell);
+      });
+    }
 
-  document.getElementById("preview").textContent =
-    "Nome\tPlaca\tTelefone\tTipo\n" + linha;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
 
-  document.getElementById("status").textContent =
-    "Registro gerado com sucesso!";
-}
+      const values = [
+        cleanCell(fields.nome.value),
+        cleanCell(fields.placa.value).toUpperCase(),
+        cleanCell(fields.telefone.value),
+        cleanCell(fields.tipo.value)
+      ];
 
-async function copiar() {
-  if (!linha) {
-    gerar();
-    if (!linha) return;
-  }
+      outputLine = values.join('\t');
+      renderPreview(values);
+      copyButton.disabled = false;
+      status.textContent = 'Saída gerada';
+    });
 
-  try {
-    await navigator.clipboard.writeText(linha);
-    document.getElementById("status").textContent =
-      "✓ Copiado! Cole diretamente no Google Sheets.";
-  } catch (e) {
-    const area = document.createElement("textarea");
-    area.value = linha;
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
+    copyButton.addEventListener('click', async () => {
+      if (!outputLine) return;
+      try {
+        await navigator.clipboard.writeText(outputLine);
+        status.textContent = 'Copiado!';
+      } catch (error) {
+        const temporary = document.createElement('textarea');
+        temporary.value = outputLine;
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        status.textContent = copied ? 'Copiado!' : 'Não foi possível copiar';
+      }
+    });
 
-    document.getElementById("status").textContent =
-      "✓ Registro copiado!";
-  }
-}
+    form.addEventListener('reset', () => {
+      outputLine = '';
+      copyButton.disabled = true;
+      previewRow.replaceChildren();
+      const empty = document.createElement('span');
+      empty.className = 'empty';
+      empty.textContent = 'Preencha o formulário e clique em “Gerar saída”.';
+      previewRow.appendChild(empty);
+      status.textContent = '';
+    });
 
-function limpar() {
-  document.querySelectorAll("input").forEach(input => {
-    input.value = "";
-  });
+    document.getElementById('cpf').addEventListener('input', (event) => {
+      let value = event.target.value.replace(/\D/g, '').slice(0, 11);
+      value = value.replace(/(\d{3})(\d)/, '$1.$2')
+                   .replace(/(\d{3})(\d)/, '$1.$2')
+                   .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      event.target.value = value;
+    });
 
-  linha = "";
+    document.getElementById('placa').addEventListener('input', (event) => {
+      event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+    });
 
-  document.getElementById("preview").textContent =
-    "Nome | Placa | Telefone | Tipo";
-
-  document.getElementById("status").textContent = "";
-}
-</script>
-
+    document.getElementById('telefone').addEventListener('input', (event) => {
+      let value = event.target.value.replace(/\D/g, '').slice(0, 11);
+      if (value.length > 10) value = value.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+      else if (value.length > 6) value = value.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+      else if (value.length > 2) value = value.replace(/^(\d{2})(\d+)/, '($1) $2');
+      event.target.value = value;
+    });
+  </script>
 </body>
 </html>
