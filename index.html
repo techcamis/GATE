@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Transportadoras</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: #0b1120;
+  color: #f8fafc;
+  padding: 35px 16px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+.header {
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.header p { color: #94a3b8; }
+
+.card {
+  background: #151f31;
+  border: 1px solid #263449;
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field.full { grid-column: 1 / -1; }
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #34445c;
+  background: #0d1728;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: #3b82f6;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 14px;
+  background: #2563eb;
+  color: white;
+}
+
+button:hover { background: #1d4ed8; }
+
+.secondary {
+  background: #263449;
+}
+
+.preview {
+  overflow-x: auto;
+  color: #93c5fd;
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 15px;
+  background: #0d1728;
+  border-radius: 9px;
+}
+
+#status {
+  color: #4ade80;
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: center;
+}
+
+@media(max-width: 480px) {
+  .grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header class="header">
+    <h1>🚛 Controle de Transportadoras</h1>
+    <p>Cadastro de motoristas e veículos</p>
+  </header>
+
+  <section class="card">
+    <h2>Dados do motorista</h2>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>Horário</label>
+        <input id="horario" type="time">
+      </div>
+
+      <div class="field">
+        <label>CPF</label>
+        <input id="cpf" placeholder="000.000.000-00"
+        maxlength="14">
+      </div>
+
+      <div class="field full">
+        <label>Nome completo</label>
+        <input id="nome" placeholder="Nome do motorista">
+      </div>
+
+      <div class="field full">
+        <label>Transportadora</label>
+        <input id="transportadora"
+        placeholder="Nome da transportadora">
+      </div>
+
+      <div class="field">
+        <label>Tipo de carro</label>
+        <input id="tipo" placeholder="Ex.: Carreta">
+      </div>
+
+      <div class="field">
+        <label>Placa</label>
+        <input id="placa" placeholder="ABC1D23"
+        maxlength="7">
+      </div>
+
+      <div class="field full">
+        <label>Telefone</label>
+        <input id="telefone" placeholder="(00) 00000-0000"
+        maxlength="15">
+      </div>
+
+    </div>
+
+    <button onclick="gerar()">
+      Gerar registro
+    </button>
+  </section>
+
+  <section class="card">
+    <h2>📋 Saída para Google Sheets</h2>
+    <div class="preview" id="preview">
+      Nome | Placa | Telefone | Tipo
+    </div>
+
+    <button onclick="copiar()">
+      📋 Copiar para planilha
+    </button>
+
+    <button class="secondary" onclick="limpar()">
+      Limpar formulário
+    </button>
+
+    <div id="status"></div>
+  </section>
+
+</div>
+
+<script>
+let linha = "";
+
+function valor(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function gerar() {
+  const nome = valor("nome");
+  const placa = valor("placa");
+  const telefone = valor("telefone");
+  const tipo = valor("tipo");
+
+  if (!nome || !placa || !telefone || !tipo) {
+    alert("Preencha Nome, Placa, Telefone e Tipo.");
+    return;
+  }
+
+  // Tabulação para colar diretamente em colunas
+  linha = [nome, placa, telefone, tipo]
+    .map(v => v.replace(/[\t\r\n]/g, " "))
+    .join("\t");
+
+  document.getElementById("preview").textContent =
+    "Nome\tPlaca\tTelefone\tTipo\n" + linha;
+
+  document.getElementById("status").textContent =
+    "Registro gerado com sucesso!";
+}
+
+async function copiar() {
+  if (!linha) {
+    gerar();
+    if (!linha) return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(linha);
+    document.getElementById("status").textContent =
+      "✓ Copiado! Cole diretamente no Google Sheets.";
+  } catch (e) {
+    const area = document.createElement("textarea");
+    area.value = linha;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+
+    document.getElementById("status").textContent =
+      "✓ Registro copiado!";
+  }
+}
+
+function limpar() {
+  document.querySelectorAll("input").forEach(input => {
+    input.value = "";
+  });
+
+  linha = "";
+
+  document.getElementById("preview").textContent =
+    "Nome | Placa | Telefone | Tipo";
+
+  document.getElementById("status").textContent = "";
+}
+</script>
+
+</body>
+</html>
